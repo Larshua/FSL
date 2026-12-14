@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="assets/images/LOGO_DESIGN.png">
   <style>
     /* =========================================================================
-       TAGALOG WELCOME PAGE (Centered Layout, No Network Badge)
+       TAGALOG WELCOME PAGE (Centered Layout, 2-Second Auto-Loading Screen)
        ========================================================================= */
     * {
       box-sizing: border-box;
@@ -57,11 +57,10 @@
       display: block;
       width: clamp(320px, 54vw, 560px);
       height: auto;
-      margin: -35px auto -85px; /* pulls Mabuhay! & button up closer to the logo */
+      margin: -35px auto -85px; /* pulls Mabuhay! & loader up closer to the logo */
       animation: floatLogo 3s ease-in-out infinite;
       pointer-events: none;
     }
-
 
     @keyframes floatLogo {
       0%, 100% { transform: translateY(0); }
@@ -86,33 +85,29 @@
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
     }
 
-    /* ---------- Red 3D Pill Button: TUKLASIN NATIN ---------- */
-    .btn-tuklasin {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      padding: 18px 48px;
-      font-size: clamp(1.25rem, 2.8vw, 1.75rem);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      background: var(--red, #D92B2B);
-      border-bottom: 7px solid #9C1A1A;
+    /* ---------- Pill Loading Bar (Replaces TUKLASIN NATIN button) ---------- */
+    .loader-track {
+      width: clamp(240px, 42vw, 340px);
+      height: 18px;
+      padding: 3px;
+      background: rgba(255, 255, 255, 0.9);
+      border-bottom: 4px solid rgba(0, 0, 0, 0.25);
       border-radius: 999px;
-      color: #FFFFFF;
-      text-decoration: none;
-      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
     }
 
-    .btn-tuklasin:active {
-      border-bottom-width: 3px;
+    .loader-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--red, #D92B2B);
+      border-radius: 999px;
+      animation: fillProgress 1.2s linear forwards;
     }
 
-    .btn-tuklasin svg {
-      width: 1.15em;
-      height: 1.15em;
-      flex-shrink: 0;
+    @keyframes fillProgress {
+      from { width: 0%; }
+      to   { width: 100%; }
     }
   </style>
 </head>
@@ -127,26 +122,21 @@
     <h1 class="mabuhay-title">Mabuhay! Maligayang pagdating!</h1>
     <p class="mabuhay-sub">Matuto tayo ng Filipino Sign Language nang magkasama!</p>
 
-    <!-- Red 3D Pill Action Button linking to index.html -->
-    <a href="index.html" class="btn btn-tuklasin" id="btn-tuklasin">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" aria-hidden="true">
-        <polygon points="6 4 20 12 6 20 6 4"></polygon>
-      </svg>
-      <span>TUKLASIN NATIN</span>
-    </a>
+    <!-- Automatic 1.2-Second Loading Bar -->
+    <div class="loader-track" role="progressbar" aria-label="Naglo-load">
+      <div class="loader-fill"></div>
+    </div>
 
   </main>
 
   <script>
-    // Smooth fade-out transition when clicking TUKLASIN NATIN
-    document.getElementById('btn-tuklasin').addEventListener('click', function (e) {
-      e.preventDefault();
-      var target = this.getAttribute('href');
+    // Automatically fade out and redirect to index.html after 1.2 seconds
+    setTimeout(function () {
       document.body.classList.add('is-leaving');
       setTimeout(function () {
-        window.location.href = target;
+        window.location.replace('index.html');
       }, 260);
-    });
+    }, 1740);
   </script>
 
 </body>
