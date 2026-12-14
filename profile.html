@@ -97,28 +97,80 @@
     </div>
   </main>
 
-  <script>
+   <script>
     /* =========================================================================
-       AVATAR PNG PATHS — PUT YOUR CUSTOM .PNG FILENAMES HERE LATER
-       Leave as "" right now so the circular canvases stay blank.
-       Example once ready: dog: "assets/images/avatars/dog.png"
+       AVATAR PNG PATHS (Matched to assets/images/)
        ========================================================================= */
     const AVATAR_IMAGES = {
-      dog:   "", // e.g. "assets/images/avatars/dog.png"
-      cat:   "", // e.g. "assets/images/avatars/cat.png"
-      bunny: "", // e.g. "assets/images/avatars/bunny.png"
-      bird:  "", // e.g. "assets/images/avatars/bird.png"
-      owl:   "", // e.g. "assets/images/avatars/owl.png"
-      frog:  ""  // e.g. "assets/images/avatars/frog.png"
+      dog:   "assets/images/Aso_icon.png",
+      cat:   "assets/images/Pusa_icon.png",
+      bunny: "assets/images/kuneho_icon.png",
+      bird:  "assets/images/ibon_icon.png",
+      owl:   "assets/images/kwago_icon.png",
+      frog:  "assets/images/palaka_icon.png"
     };
 
     let selectedBuddy = "dog";
     const loadedImages = {};
 
+    // Auto-crops transparent empty space around the animal PNG so it fills the circle
+    function getCroppedSprite(img) {
+      if (img._croppedCanvas) return img._croppedCanvas;
+
+      const temp = document.createElement("canvas");
+      temp.width = img.naturalWidth;
+      temp.height = img.naturalHeight;
+      const tctx = temp.getContext("2d");
+      tctx.drawImage(img, 0, 0);
+
+      const { data, width, height } = tctx.getImageData(0, 0, temp.width, temp.height);
+      let minX = width, minY = height, maxX = 0, maxY = 0;
+      let hasPixels = false;
+
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const alpha = data[(y * width + x) * 4 + 3];
+          if (alpha > 10) {
+            hasPixels = true;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      if (!hasPixels) return img;
+
+      const cropW = maxX - minX + 1;
+      const cropH = maxY - minY + 1;
+      const cropped = document.createElement("canvas");
+      cropped.width = cropW;
+      cropped.height = cropH;
+      cropped.getContext("2d").drawImage(img, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+
+      img._croppedCanvas = cropped;
+      return cropped;
+    }
+
     function drawCircularAvatar(canvas, buddyKey) {
+      const dpr = window.devicePixelRatio || 1;
+      if (!canvas.dataset.cssSize) {
+        canvas.dataset.cssSize = canvas.getAttribute("width") || 110;
+      }
+      const cssSize = parseInt(canvas.dataset.cssSize, 10);
+
+      // Render at HD/Retina resolution so circles and icons stay sharp
+      if (canvas.width !== cssSize * dpr) {
+        canvas.width = cssSize * dpr;
+        canvas.height = cssSize * dpr;
+      }
+
       const ctx = canvas.getContext("2d");
-      const w = canvas.width;
-      const h = canvas.height;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = cssSize;
+      const h = cssSize;
       const radius = Math.min(w, h) / 2;
 
       ctx.clearRect(0, 0, w, h);
@@ -130,19 +182,29 @@
       ctx.closePath();
       ctx.clip();
 
-      // Clean blank circle background (stays empty until you add your .png)
-      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+      // Clean white background inside the circle
+      ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(0, 0, w, h);
 
-      // Draw your PNG inside the circle once added to AVATAR_IMAGES
+      // Draw smooth, auto-cropped animal PNG filling the circle like Image 1
       const img = loadedImages[buddyKey];
       if (img && img.complete && img.naturalWidth > 0) {
-        ctx.drawImage(img, 0, 0, w, h);
+        const sprite = getCroppedSprite(img);
+        const targetSize = w * 0.88;
+        const scale = Math.min(targetSize / sprite.width, targetSize / sprite.height);
+        const drawW = sprite.width * scale;
+        const drawH = sprite.height * scale;
+        const drawX = (w - drawW) / 2;
+        const drawY = (h - drawH) / 2 + 2;
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(sprite, drawX, drawY, drawW, drawH);
       }
 
       ctx.restore();
 
-      // Circular border ring
+      // Circular yellow border ring
       ctx.beginPath();
       ctx.arc(w / 2, h / 2, radius - 3, 0, Math.PI * 2);
       ctx.lineWidth = 4;
@@ -194,11 +256,11 @@
       });
     });
 
-    // Save profile to SQL database (save_profile.php) + local fallback
+    // Save locally for now (ready for SQL hookup tomorrow)
     const letsGoBtn  = document.getElementById("letsGoBtn");
     const saveStatus = document.getElementById("saveStatus");
 
-    letsGoBtn.addEventListener("click", async () => {
+    letsGoBtn.addEventListener("click", () => {
       const nickname = nicknameInput.value.trim();
       if (!nickname) {
         nicknameInput.focus();
@@ -207,37 +269,24 @@
       }
 
       letsGoBtn.disabled = true;
-      saveStatus.textContent = "Sine-save ang profile...";
+      saveStatus.textContent = "Handa na! Magsisimula na...";
 
       const payload = {
         nickname: nickname,
-        buddy: selectedBuddy
+        buddy: selectedBuddy,
+        stars: 0
       };
 
       localStorage.setItem("senyas_profile", JSON.stringify(payload));
 
-      try {
-        const response = await fetch("save_profile.php", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-
-        const result = await response.json();
-        if (result.success) {
-          localStorage.setItem("senyas_user_id", result.user_id);
-          saveStatus.textContent = "Naka-save na! Magsisimula na...";
-        } else {
-          saveStatus.textContent = "Naka-save na! Magsisimula na...";
-        }
-      } catch (err) {
-        saveStatus.textContent = "Handa na! Magsisimula na...";
-      }
-
       setTimeout(() => {
-        window.location.href = "index.html";
+        window.location.href = "dashboard.html";
       }, 500);
     });
+  </script>
+</body>
+</html>
+
   </script>
 </body>
 </html>
