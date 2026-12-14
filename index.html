@@ -8,11 +8,15 @@
   <script>
 
     // Redirect first-time visitors to welcome.html unless they came from welcome.html or ?modal=play
-    var params = new URLSearchParams(window.location.search);
-    if (!sessionStorage.getItem('senyas_welcomed') && !params.get('modal')) {
-      sessionStorage.setItem('senyas_welcomed', 'true');
-      window.location.replace('welcome.html');
-    }
+  var params = new URLSearchParams(window.location.search);
+  var fromInternal = /profile\.html|settings\.html/.test(document.referrer);
+
+  if (params.get('loaded') === '1') {
+    // Remove ?loaded=1 from the address bar so refreshing plays the loader again
+    window.history.replaceState({}, document.title, window.location.pathname);
+  } else if (!fromInternal && !params.get('modal')) {
+    window.location.replace('welcome.html');
+  }
 
            // 1. Load saved nickname and character avatar from profile.html
       var savedName   = localStorage.getItem('senyas.name');
