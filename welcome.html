@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SenYAS - Mabuhay!</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="assets/images/LOGO_DESIGN.png">
+  <style>
+    /* =========================================================================
+       TAGALOG WELCOME PAGE (Centered Layout, No Network Badge)
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 24px;
+      background-image: linear-gradient(rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.38)),
+                        url("assets/images/WHOLE_BACKGROUND_DESIGN.png");
+      background-size: cover;
+      background-position: center bottom;
+      background-repeat: no-repeat;
+    }
+
+    body.is-leaving {
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    /* ---------- Dead-Center Column Layout ---------- */
+    .welcome-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    /* ---------- Bigger SenYAS Logo (trimmed bottom transparent space) ---------- */
+    .welcome-logo {
+      display: block;
+      width: clamp(320px, 54vw, 560px);
+      height: auto;
+      margin: -35px auto -85px; /* pulls Mabuhay! & button up closer to the logo */
+      animation: floatLogo 3s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-6px); }
+    }
+
+    /* ---------- Tagalog Greeting & Subtitle ---------- */
+    .mabuhay-title {
+      margin: 0 0 10px;
+      font-size: clamp(1.85rem, 4.4vw, 2.85rem);
+      line-height: 1.2;
+      color: #FFF3B0;
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.38), 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .mabuhay-sub {
+      margin: 0 0 32px;
+      font-size: clamp(1.05rem, 2.3vw, 1.4rem);
+      line-height: 1.4;
+      font-weight: 700;
+      color: #FFFFFF;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ---------- Red 3D Pill Button: TUKLASIN NATIN ---------- */
+    .btn-tuklasin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 18px 48px;
+      font-size: clamp(1.25rem, 2.8vw, 1.75rem);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: var(--red, #D92B2B);
+      border-bottom: 7px solid #9C1A1A;
+      border-radius: 999px;
+      color: #FFFFFF;
+      text-decoration: none;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-tuklasin:active {
+      border-bottom-width: 3px;
+    }
+
+    .btn-tuklasin svg {
+      width: 1.15em;
+      height: 1.15em;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="welcome-wrap">
+
+    <!-- Bigger Centered SenYAS Logo -->
+    <img src="assets/images/LOGO_DESIGN.png" alt="SenYAS Logo" class="welcome-logo">
+
+    <!-- Tagalog Greeting -->
+    <h1 class="mabuhay-title">Mabuhay! Maligayang pagdating!</h1>
+    <p class="mabuhay-sub">Matuto tayo ng Filipino Sign Language nang magkasama!</p>
+
+    <!-- Red 3D Pill Action Button linking to index.html -->
+    <a href="index.html" class="btn btn-tuklasin" id="btn-tuklasin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="6 4 20 12 6 20 6 4"></polygon>
+      </svg>
+      <span>TUKLASIN NATIN</span>
+    </a>
+
+  </main>
+
+  <script>
+    // Smooth fade-out transition when clicking TUKLASIN NATIN
+    document.getElementById('btn-tuklasin').addEventListener('click', function (e) {
+      e.preventDefault();
+      var target = this.getAttribute('href');
+      document.body.classList.add('is-leaving');
+      setTimeout(function () {
+        window.location.href = target;
+      }, 260);
+    });
+  </script>
+
+</body>
+</html>

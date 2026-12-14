@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SenYAS - Sino mag lalaro ngayon?</title>
+  <link rel="stylesheet" href="profile.css">
+  <link rel="icon" type="image/png" href="assets/images/LOGO_DESIGN.png">
+</head>
+<body>
+
+  <main class="profile-container">
+    <!-- Top Header -->
+    <header class="profile-header">
+      <a href="index.html" class="btn btn-back" aria-label="Bumalik sa Start Menu">
+        &#9664; BUMALIK
+      </a>
+      <h1>Sino mag lalaro ngayon?</h1>
+    </header>
+
+    <!-- Two-Column Teal Card Grid -->
+    <div class="cards-grid">
+
+      <!-- Left Teal Card: Nickname Input & Character Selection -->
+      <section class="card form-card">
+        <label for="nicknameInput" class="field-label">Ano gusto mong itawag sayo(Nickname)</label>
+        <input
+          type="text"
+          id="nicknameInput"
+          class="nickname-input"
+          placeholder="Ilagay ang palayaw..."
+          value="Sunny"
+          maxlength="20"
+          autocomplete="off"
+        >
+        <p class="helper-text">Maaaring gumamit ng palayaw, hindi ang tunay mong pangalan.</p>
+
+        <h2 class="field-label buddy-heading">Piliin ang inyong character</h2>
+
+        <!-- 6 Character Cards with Circular Canvas Elements (Blank until you add your .png files) -->
+        <div class="buddy-grid" role="radiogroup" aria-label="Piliin ang inyong character">
+          <button type="button" class="buddy-option selected" data-buddy="dog" role="radio" aria-checked="true">
+            <canvas class="avatar-canvas" width="110" height="110" data-buddy="dog"></canvas>
+            <span class="buddy-name">Aso</span>
+          </button>
+
+          <button type="button" class="buddy-option" data-buddy="cat" role="radio" aria-checked="false">
+            <canvas class="avatar-canvas" width="110" height="110" data-buddy="cat"></canvas>
+            <span class="buddy-name">Pusa</span>
+          </button>
+
+          <button type="button" class="buddy-option" data-buddy="bunny" role="radio" aria-checked="false">
+            <canvas class="avatar-canvas" width="110" height="110" data-buddy="bunny"></canvas>
+            <span class="buddy-name">Kuneho</span>
+          </button>
+
+          <button type="button" class="buddy-option" data-buddy="bird" role="radio" aria-checked="false">
+            <canvas class="avatar-canvas" width="110" height="110" data-buddy="bird"></canvas>
+            <span class="buddy-name">Ibon</span>
+          </button>
+
+          <button type="button" class="buddy-option" data-buddy="owl" role="radio" aria-checked="false">
+            <canvas class="avatar-canvas" width="110" height="110" data-buddy="owl"></canvas>
+            <span class="buddy-name">Kuwago</span>
+          </button>
+
+          <button type="button" class="buddy-option" data-buddy="frog" role="radio" aria-checked="false">
+            <canvas class="avatar-canvas" width="110" height="110" data-buddy="frog"></canvas>
+            <span class="buddy-name">Palaka</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Teal Card: Live Preview & Start Action -->
+      <section class="card preview-card">
+        <div class="preview-circle-wrap">
+          <canvas id="previewCanvas" class="preview-canvas" width="170" height="170"></canvas>
+        </div>
+
+        <h2 id="previewName" class="preview-name">Sunny</h2>
+
+        <button type="button" id="letsGoBtn" class="btn btn-red lets-go-btn">
+          <span>TARA NA!</span>
+          <span class="arrow">&#9654;</span>
+        </button>
+
+        <p id="saveStatus" class="save-status" aria-live="polite"></p>
+
+        <div class="privacy-note">
+          <svg class="shield-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <p>Walang tunay na pangalan, larawan, o email. Ang iyong palayaw at mga bituin lamang ang itatago sa computer.</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    /* =========================================================================
+       AVATAR PNG PATHS — PUT YOUR CUSTOM .PNG FILENAMES HERE LATER
+       Leave as "" right now so the circular canvases stay blank.
+       Example once ready: dog: "assets/images/avatars/dog.png"
+       ========================================================================= */
+    const AVATAR_IMAGES = {
+      dog:   "", // e.g. "assets/images/avatars/dog.png"
+      cat:   "", // e.g. "assets/images/avatars/cat.png"
+      bunny: "", // e.g. "assets/images/avatars/bunny.png"
+      bird:  "", // e.g. "assets/images/avatars/bird.png"
+      owl:   "", // e.g. "assets/images/avatars/owl.png"
+      frog:  ""  // e.g. "assets/images/avatars/frog.png"
+    };
+
+    let selectedBuddy = "dog";
+    const loadedImages = {};
+
+    function drawCircularAvatar(canvas, buddyKey) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const radius = Math.min(w, h) / 2;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Clip canvas to a clean circle
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, radius - 3, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+
+      // Clean blank circle background (stays empty until you add your .png)
+      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.fillRect(0, 0, w, h);
+
+      // Draw your PNG inside the circle once added to AVATAR_IMAGES
+      const img = loadedImages[buddyKey];
+      if (img && img.complete && img.naturalWidth > 0) {
+        ctx.drawImage(img, 0, 0, w, h);
+      }
+
+      ctx.restore();
+
+      // Circular border ring
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, radius - 3, 0, Math.PI * 2);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#FFD43B";
+      ctx.stroke();
+    }
+
+    function renderAllCanvases() {
+      document.querySelectorAll(".avatar-canvas").forEach((canvas) => {
+        drawCircularAvatar(canvas, canvas.dataset.buddy);
+      });
+      const previewCanvas = document.getElementById("previewCanvas");
+      drawCircularAvatar(previewCanvas, selectedBuddy);
+    }
+
+    Object.keys(AVATAR_IMAGES).forEach((key) => {
+      const src = AVATAR_IMAGES[key];
+      if (src) {
+        const img = new Image();
+        img.src = src;
+        img.onload = renderAllCanvases;
+        loadedImages[key] = img;
+      }
+    });
+
+    renderAllCanvases();
+
+    // Live nickname update
+    const nicknameInput = document.getElementById("nicknameInput");
+    const previewName   = document.getElementById("previewName");
+
+    nicknameInput.addEventListener("input", () => {
+      const clean = nicknameInput.value.trim();
+      previewName.textContent = clean || "Manlalaro";
+    });
+
+    // Character card selection
+    const buddyButtons = document.querySelectorAll(".buddy-option");
+    buddyButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        buddyButtons.forEach((b) => {
+          b.classList.remove("selected");
+          b.setAttribute("aria-checked", "false");
+        });
+        btn.classList.add("selected");
+        btn.setAttribute("aria-checked", "true");
+        selectedBuddy = btn.dataset.buddy;
+        renderAllCanvases();
+      });
+    });
+
+    // Save profile to SQL database (save_profile.php) + local fallback
+    const letsGoBtn  = document.getElementById("letsGoBtn");
+    const saveStatus = document.getElementById("saveStatus");
+
+    letsGoBtn.addEventListener("click", async () => {
+      const nickname = nicknameInput.value.trim();
+      if (!nickname) {
+        nicknameInput.focus();
+        saveStatus.textContent = "Ilagay muna ang iyong palayaw!";
+        return;
+      }
+
+      letsGoBtn.disabled = true;
+      saveStatus.textContent = "Sine-save ang profile...";
+
+      const payload = {
+        nickname: nickname,
+        buddy: selectedBuddy
+      };
+
+      localStorage.setItem("senyas_profile", JSON.stringify(payload));
+
+      try {
+        const response = await fetch("save_profile.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+        if (result.success) {
+          localStorage.setItem("senyas_user_id", result.user_id);
+          saveStatus.textContent = "Naka-save na! Magsisimula na...";
+        } else {
+          saveStatus.textContent = "Naka-save na! Magsisimula na...";
+        }
+      } catch (err) {
+        saveStatus.textContent = "Handa na! Magsisimula na...";
+      }
+
+      setTimeout(() => {
+        window.location.href = "index.html";
+      }, 500);
+    });
+  </script>
+</body>
+</html>

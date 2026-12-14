@@ -1,0 +1,638 @@
+/* ---------- Colors ---------- */
+:root {
+  --teal:   #00A9AD;
+  --red:    #E12525;
+  --orange: #F26513;
+  --blue:   #4B74B5;
+
+  /* Stage width: as wide as the screen, but never taller than 4:3 allows */
+  --w: min(100vw, 133.333vh);
+  --u: calc(var(--w) / 100);   /* 1u = 1% of the stage width, used for sizes */
+}
+@supports (height: 100dvh) {
+  :root { --w: min(100vw, 133.333dvh); }  /* better on phones with a URL bar */
+}
+
+* { box-sizing: border-box; }
+
+html, body { 
+  height: 100%;
+  margin: 0;
+  overflow-x: hidden }
+
+/* Fills the empty space beside the stage. Same red as the sky in the image,
+   so the edges blend in. */
+body {
+  display: grid;
+  place-items: center;
+  background-color: #ff3b30;
+  font-family: "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+  font-weight: 800;
+  color: #fff;
+  overflow-x: hidden;
+  overflow-y: auto; /* enables vertical scrolling (replaces overflow: hidden) */
+  background-color: #ff3b30; /* shows while the image loads */
+  background-image: url("assets\\images\\WHOLE_BACKGROUND_DESIGN.png"); /* change FSL_stuff to assets if you renamed the folder */
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+
+
+  cursor: url("assets/images/cursor.png") 0 0, auto;
+}
+
+/* =========================================================================
+   BACKGROUND IMAGE GOES HERE
+   Change the file name/path in the url() below if you rename or move it
+   (for example "assets/bg.jpg"). The stage is 4:3 like the image, so
+   100% 100% fits it exactly with no cropping and no bars.
+   ========================================================================= */
+.stage {
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 4 / 3;
+}
+
+/* ---------- Teal card (Default rounded rectangle for Settings & other screens) ---------- */
+.card {
+  position: absolute;
+  left: 22.6%;
+  top: 24.1%;
+  width: 55.1%;
+  height: 55.9%;
+  background: var(--teal);
+  border-radius: calc(var(--u) * 3.2);
+}
+
+/* ---------- Folder Shape (Main screen only) ---------- */
+.card.folder-card {
+  position: absolute;
+  left: 22.5%;  top: 33%; /* Slightly lowered so the tab sits nicely behind the logo */
+  width: 54.5%; height: 46.5%;
+  background: var(--teal);
+  border-radius: calc(var(--u) * 2.8) 0 calc(var(--u) * 2.8) calc(var(--u) * 2.8); /* Flat top-right so tab connects seamlessly */
+}
+
+/* Folder Tab on the Top-Right */
+.card.folder-card::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: calc(var(--u) * -7.2); /* How tall the folder tab sticks up */
+  width: 51%;                 /* Width of the folder tab */
+  height: calc(var(--u) * 8); /* Overlaps slightly into the card to avoid gaps */
+  background: var(--teal);
+  border-radius: calc(var(--u) * 2.4) calc(var(--u) * 2.4) 0 0;
+}
+
+/* ---------- Image slots (logo + audio icons) ---------- */
+.slot { display: block; margin: 0; }
+.slot img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+
+/* Dashed placeholder, shown only while an image file is missing */
+.slot.missing {
+  display: grid;
+  place-items: center;
+  outline: calc(var(--u) * .3) dashed rgba(255, 255, 255, .85);
+  outline-offset: calc(var(--u) * -.3);
+  border-radius: calc(var(--u) * 1.4);
+}
+.slot.missing::after {
+  content: attr(data-label);
+  font-size: calc(var(--u) * 1.4);
+  letter-spacing: .05em;
+}
+
+/* ---------- Logo banner (overlaps the top of the card) ---------- */
+.logo {
+  position: absolute;
+  left: 10%;
+  top: -3%;
+  width: 80%;
+  height: 55%;
+  /* transform: scale(1.7); */
+  pointer-events: none;
+}
+
+/* ---------- Buttons: shared look ---------- */
+.btn {
+  font: inherit;
+  color: #fff;
+  border: 0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .15s ease, filter .15s ease, border-bottom-width .08s ease;
+}
+.btn:hover  { transform: scale(1.04); filter: brightness(1.12); }
+.btn:active {
+  transform: translateY(4px) scale(.98);
+  filter: brightness(.95);
+  border-bottom-width: calc(var(--u) * .25);   /* the 3D edge squashes when pressed */
+}
+.btn:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
+
+/* ---------- Red pill buttons ---------- */
+.menu {
+  position: absolute;
+  left: 30.3%;  top: 39.6%;
+  width: 39.7%; height: 35.3%;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  gap: calc(var(--u) * 1.2);
+}
+.btn-red {
+  font-size: calc(var(--u) * 4.2);
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  background: var(--red);
+  border-bottom: calc(var(--u) * .7) solid #9C1A1A;
+  border-radius: 999px;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .2);
+}
+
+/* ---------- Orange audio buttons (left edge of the card) ---------- 
+.audio {
+  position: absolute;
+  left: 18.7%;  top: 45.9%;
+  width: calc(var(--u) * 7.8);
+  display: grid;
+  gap: calc(var(--u) * 1.5);
+}
+.btn-orange {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: calc(var(--u) * .9);
+  display: grid;
+  place-items: center;
+  background: var(--orange);
+  border-bottom: calc(var(--u) * .6) solid #A84300;
+  border-radius: calc(var(--u) * 1.8);
+  box-shadow: 0 0 0 calc(var(--u) * .7) var(--teal);   teal frame that blends into the card 
+    position: relative;
+}
+.btn-orange .slot { width: 100%; height: 100%; } */
+
+/* the active audio button stays bright, the other is dimmed 
+.btn-orange[aria-pressed="false"] { filter: saturate(.75) brightness(.92); }
+.btn-orange[aria-pressed="false"]:hover { filter: brightness(1.1); } */
+
+
+/* Dim only the music icon and orange tone when unselected, keep the red X bright 
+.btn-orange[aria-pressed="false"] {
+  background: #c96a14; /* Dimmed orange instead of filter on the whole button 
+  border-bottom-color: #7d3600;
+}
+.btn-orange[aria-pressed="false"] .slot {
+  filter: brightness(.88);
+}
+.btn-orange[aria-pressed="false"]:hover {
+  filter: brightness(1.08);
+}
+*/
+
+/* ---------- Blue help button (bottom-right of the card) ---------- */
+.btn-blue {
+  position: absolute;
+  left: 73.9%;  top: 65.1%;
+  width: calc(var(--u) * 7.8);
+  height: calc(var(--u) * 7.8);
+  font-size: calc(var(--u) * 4.4);
+  line-height: 1;
+  background: var(--blue);
+  border-bottom: calc(var(--u) * .6) solid #2F4D7C;
+  border-radius: calc(var(--u) * 1.8);
+  box-shadow: 0 0 0 calc(var(--u) * .7) var(--teal);
+}
+
+/* ---------- Respect reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+  .btn:hover { transform: none; }
+}
+
+/* =========================================================================
+   ABOUT MODAL OVERLAY (Triggered by ? button)
+   ========================================================================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);         /* blurs the home menu behind the card */
+  -webkit-backdrop-filter: blur(8px); /* ensures support across all browsers */
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 100;
+}
+
+.modal-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Centered inside the modal overlay */
+.about-card {
+  position: relative;
+  width: calc(var(--u) * 55);
+  padding: calc(var(--u) * 2.8) calc(var(--u) * 3.2);
+  background: linear-gradient(180deg, #320863 0%, #24044A 100%);
+  border: calc(var(--u) * .8) solid #90B8E8;
+  border-radius: calc(var(--u) * 2.2);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  transform: scale(0.92);
+  transition: transform 0.2s ease;
+}
+
+.modal-backdrop.open .about-card {
+  transform: scale(1);
+}
+
+/* Red X close button on the top-right corner of the purple box */
+.btn-close {
+  position: absolute;
+  top: calc(var(--u) * -1.8);
+  right: calc(var(--u) * -1.8);
+  width: calc(var(--u) * 4.5);
+  height: calc(var(--u) * 4.5);
+  border-radius: 50%;
+  background: var(--red);
+  border-bottom: calc(var(--u) * .45) solid #9C1A1A;
+  font-size: calc(var(--u) * 2.2);
+  display: grid;
+  place-items: center;
+}
+
+.btn-close.mute-badge {
+  top: calc(var(--u) * -0.7);
+  right: calc(var(--u) * -0.7);
+  width: calc(var(--u) * 2.5);
+  height: calc(var(--u) * 2.5);
+  font-size: calc(var(--u) * 1.3);
+  border-bottom-width: calc(var(--u) * .25);
+  pointer-events: none;
+}
+
+/* ---------- Top row: Logo on the left + 2-line text on the right ---------- */
+.about-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--u) * 1.5);
+  margin-bottom: calc(var(--u) * .6);
+}
+
+/* ---------- "is a gamified / educational platform" ---------- */
+.about-lead {
+  font-size: calc(var(--u) * 1.9);
+  line-height: 1.25;
+  font-weight: 800;
+  text-align: right;
+  white-space: nowrap;          /* keeps "educational platform" strictly on 2 lines */
+  padding-bottom: calc(var(--u) * .4);
+}
+
+/* ---------- Paragraph text inside the purple card ---------- */
+.about-body {
+  margin: 0;
+  font-size: calc(var(--u) * 1.9);
+  line-height: 1.32;
+  font-weight: 700;
+  text-align: justify;
+  text-align-last: left;
+}
+
+/* ---------- Container that reserves space for the logo ---------- */
+.inline-logo-box {
+  position: relative;
+  width: calc(var(--u) * 23);
+  height: calc(var(--u) * 9.5);
+  flex-shrink: 0;
+}
+
+/* ---------- Scales and positions the SenYAS logo cleanly ---------- */
+.inline-logo {
+  position: absolute;
+  left: -65%;
+  top: -85%;
+  width: 240%;
+  height: 240%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+
+/* =========================================================================
+   PLAY SCREEN OVERLAY (Triggered by PLAY button)
+   Covers the front menu with a clean, dimmed school background.
+   ========================================================================= */
+
+.play-backdrop {
+    background-color: #1a0808;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)),
+                    url("assets\\images\\WHOLE_BACKGROUND_DESIGN.png");
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease 0.2s;
+  z-index: 100;
+}
+
+.play-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.2s ease;
+}
+
+/* ---------- Teal card inside Play Modal ---------- */
+.card_play {
+  position: relative;
+  width: calc(var(--u) * 53);
+  height: calc(var(--u) * 39);
+  background: var(--teal);
+  border-radius: calc(var(--u) * 3.2);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+
+/* Relaxed, smooth pop-out before shrinking away when BACK is clicked */
+  opacity: 0;
+  transform: scale(0.65) translateY(calc(var(--u) * 2));
+  transition: transform 0.34s cubic-bezier(0.36, -0.45, 0.65, 1),
+              opacity 0.25s ease 0.2s;
+}
+
+.play-backdrop.open .card_play {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  /* Bouncy spring pop only when opening */
+  transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+              opacity 0.2s ease;
+}
+
+/* ---------- Overlapping SenYAS logo on Play Modal ---------- */
+.play-logo {
+  position: absolute;
+  left: 0%;
+  top: -47%;
+  width: 100%;
+  height: 90%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ---------- Container for the 2 red pill buttons ---------- */
+.play-menu {
+  position: absolute;
+  left: 16%;
+  top: 34%;
+  width: 68%;
+  height: 54%;
+  display: grid;
+  grid-template-rows: repeat(2, 1fr);
+  gap: calc(var(--u) * 1.8);
+}
+
+/* ---------- Red pill button holding your cropped text image ---------- */
+.mode-pill {
+  display: grid;
+  place-items: center;
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 2.4);
+  overflow: hidden;
+}
+
+.mode-pill img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* ---------- Bottom-left BACK button on Play Modal ---------- */
+.btn-back {
+  position: fixed;
+  bottom: calc(var(--u) * 3);
+  left: calc(var(--u) * 3);
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 2.4);
+  background: var(--orange);
+  border-bottom: calc(var(--u) * .6) solid #A84300;
+  border-radius: 999px;
+  font-size: calc(var(--u) * 2.2);
+  letter-spacing: .03em;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .2);
+  z-index: 105;
+
+  opacity: 0;
+  transform: translateY(calc(var(--u) * 1.5));
+  transition: transform 0.2s ease, opacity 0.2s ease, filter 0.15s ease;
+}
+
+.play-backdrop.open .btn-back {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* =========================================================================
+   MOBILE PORTRAIT RESPONSIVE LAYOUT
+   Fixes tall/stretched cards and tiny modals on vertical phone screens.
+   ========================================================================= */
+@media (max-width: 768px) and (orientation: portrait) {
+  :root {
+    --w: 100vw;
+    --u: 1vw; /* scales elements relative to phone screen width */
+  }
+
+  /* Make the stage tall enough for portrait phones while keeping proportions */
+  .stage {
+    width: 100vw;
+    height: 100dvh;
+    aspect-ratio: auto;
+  }
+
+  /* Centered, well-proportioned teal folder card */
+  .card.folder-card {
+    left: 11%;
+    top: 36.5%;
+    width: 78%;
+    height: 36%;
+    border-radius: 5vw 0 5vw 5vw;
+  }
+
+  .card.folder-card::before  {
+    content: "";
+    position: absolute;
+    top: -7.8vw;
+    width: 51%;
+    height: 10.8vw;
+    border-radius: 4vw 4vw 0 0;
+    right: 0;
+    background: var(--teal);
+  }
+
+  /* SenYAS logo overlapping the top of the card */
+  .logo {
+    left: 5%;
+    top: 14%;
+    width: 90%;
+    height: 32%;
+    transform: scale(1.25);
+  }
+
+  /* Red pill buttons (normal pill height, not tall ovals) */
+  .menu {
+    left: 20%;
+    top: 41%;
+    width: 60%;
+    height: 27%;
+    gap: 2.5vw;
+  }
+
+  .btn-red {
+    font-size: 5.5vw;
+    border-bottom-width: 1.2vw;
+  }
+
+  /* Audio & Help buttons scaled comfortably for thumbs 
+  .audio {
+    left: 6%;
+    top: 45%;
+    width: 11vw;
+    gap: 2.5vw;
+  }
+
+  .btn-music {
+    left: 83%;
+    top: 52%;
+    width: 11vw;
+    height: 11vw;
+    padding: 1.5vw;
+    border-radius: 2.5vw;
+    box-shadow: 0 0 0 1.2vw var(--teal);
+  }*/
+
+  .btn-blue {
+    left: 83%;
+    top: 63%;
+    width: 11vw;
+    height: 11vw;
+    font-size: 6vw;
+    border-radius: 2.5vw;
+    box-shadow: 0 0 0 1.2vw var(--teal);
+  }
+
+  /* ---------- Play Modal on Mobile ---------- */
+  .card_play {
+    width: 80vw;
+    height: 55vw;
+    border-radius: 6vw;
+  }
+
+  .play-logo {
+    left: -12%;
+    top: -40%;
+    width: 125%;
+    height: 80%;
+  }
+
+  .play-menu {
+    left: 14%;
+    top: 35%;
+    width: 72%;
+    height: 45%;
+    gap: 3vw;
+  }
+
+  .btn-back {
+    bottom: 6vw;
+    left: 6vw;
+    padding: 2.5vw 5vw;
+    font-size: 4.5vw;
+  }
+
+  /* ---------- About (? Button) Modal on Mobile ---------- */
+  .about-card {
+    width: 88vw;
+    padding: 5vw;
+    border-width: 1.2vw;
+    border-radius: 4.5vw;
+  }
+
+  .inline-logo-box {
+    width: 36vw;
+    height: 15vw;
+  }
+
+  .about-lead {
+    font-size: 3.3vw;
+  }
+
+  .about-body {
+    font-size: 3.5vw;
+    line-height: 1.4;
+  }
+
+  .btn-close {
+    top: -3.5vw;
+    right: -3.5vw;
+    width: 8vw;
+    height: 8vw;
+    font-size: 4vw;
+  }
+}
+
+/* =========================================================================
+   BOUNCY POP PAGE TRANSITIONS (Matches Play Modal)
+   ========================================================================= */
+.card, .logo, .menu, .btn-blue, .settings-panel {
+  animation: play-pop-in 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.btn-back {
+  animation: back-slide-in 0.25s ease both;
+}
+
+.is-leaving .card,
+.is-leaving .logo,
+.is-leaving .menu,
+.is-leaving .btn-blue,
+.is-leaving .settings-panel {
+  opacity: 0;
+  transform: scale(0.65) translateY(calc(var(--u) * 2));
+  transition: transform 0.28s cubic-bezier(0.36, -0.45, 0.65, 1),
+              opacity 0.2s ease 0.08s;
+}
+
+.is-leaving .btn-back {
+  opacity: 0;
+  transform: translateY(calc(var(--u) * 1.5));
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+@keyframes play-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.65) translateY(calc(var(--u) * 2));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes back-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * 1.5));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
